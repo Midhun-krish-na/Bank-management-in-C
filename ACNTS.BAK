@@ -1,0 +1,381 @@
+// Declaring header
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+#include<conio.h>
+
+int op;
+
+// Declaring struct
+// Account Structure
+struct account{
+    int a_id;
+    char a_name[20];
+    char a_addr[40];
+    int a_bal;
+}a1;
+
+// Transaction Structure
+struct transaction{
+    int t_id;
+    char a_no[20];
+    char t_date[10];
+    int t_type;
+    int t_amt;
+}t1;
+
+// Loan Structure
+struct loan{
+    int l_id;
+    int a_no;
+    char l_date[10];
+    char l_type[20];
+    int l_amt;
+    int l_dur;
+}l1;
+
+// Declaration
+// Menu
+int operationMenu();
+int insertOp();
+int editOp();
+int deleteOp();
+int viewOp();
+
+// Creations
+int createAccount();
+int createTransaction();
+int createLoan();
+
+// Edit
+int editAccount();
+int editTransaction();
+int editLoan();
+
+// Delete
+int deleteAccount();
+int deleteTransaction();
+int deleteLoan();
+
+// View
+int viewAccount();
+int viewTransaction();
+int viewLoan();
+
+// Buffer space emptying
+void clearSpace(){
+    fflush(stdin);
+}
+
+void loadScreen(){
+    printf("Enter any key to load...");
+    clearSpace();
+    getch();
+}
+
+// Main func
+int main(){
+
+    // Making fp temp buffer
+    FILE *fAcc = fopen("accounts.txt", "a+");
+    if (fAcc == NULL){
+        fAcc = fopen("accounts.txt", "w+");
+    }
+    
+    FILE *fTran = fopen("transaction.txt", "a+");
+    if (fTran == NULL){
+        fTran = fopen("transaction.txt","w+");
+    }
+
+    FILE *fLoan = fopen("loan.txt", "a+");
+    if (fLoan == NULL){
+	fLoan = fopen("loan.txt", "w+");
+    }
+
+    loadScreen();
+    // Declaring Menu Option
+    operationMenu();
+    return 0;
+}
+
+
+// All Banking Operations
+int operationMenu(){
+    int choice;
+    while(1){
+
+	printf(" __Enter The Action To Perform__ \n");
+	printf("1. Create: \n");
+	printf("2. Edit: \n");
+	printf("3. Delete \n");
+	printf("4. View \n");
+	printf("5. Exit \n");
+	scanf("%d", &choice);
+
+	switch (choice){
+	    case 1:
+		insertOp();
+		break;
+
+	    case 2:
+		editOp();
+		break;
+
+	    case 3:
+		deleteOp();
+		break;
+
+	    case 4:
+		viewOp();
+		break;
+	    case 5:
+		printf("== EXITING ==");
+		return 0;
+		break;
+
+	    default:
+		printf("Invalid Choice\n");
+	}
+    }
+}
+
+// Insert Operation
+int insertOp(){
+
+    printf("Select File...\n");
+    printf("1. Accounts\n");
+    printf("2. Transaction\n");
+    printf("3. Loan\n");
+    scanf("%d", &op);
+
+    switch (op){
+	case 1:
+	    createAccount();
+	    break;
+	case 2:
+	    createTransaction();
+            break;
+        case 3:
+            createLoan();
+            break;
+        default:
+            printf("Invalid Operation");
+    }
+    return 0;
+}
+
+// Edit Opeeration
+int editOp(){
+    printf("Select File...\n");
+    printf("1. Accounts\n");
+    printf("2. Transaction\n");
+    printf("3. Loan\n");
+    scanf("%d", &op);
+
+    switch (op){
+        case 1: 
+            editAccount();
+            break;
+        case 2:
+            editTransaction();
+            break;
+        case 3:
+            editLoan();
+            break;
+        default:
+            printf("Invalid Operation");
+    }
+    return 0;
+}
+
+// Delete Operation
+int deleteOp(){
+    printf("Select File...\n");
+    printf("1. Accounts\n");
+    printf("2. Transaction\n");
+    printf("3. Loan\n");
+    scanf("%d", &op);
+
+    switch (op){
+        case 1: 
+            deleteAccount();
+            break;
+        case 2:
+            deleteTransaction();
+            break;
+        case 3:
+            deleteLoan();
+            break;
+        default:
+            printf("Invalid Operation");
+    }
+    return 0;
+}
+
+// View Operation
+int viewOp(){
+    printf("Select File...\n");
+    printf("1. Accounts\n");
+    printf("2. Transaction\n");
+    printf("3. Loan\n");
+    scanf("%d", &op);
+
+    switch (op){
+        case 1: 
+            viewAccount();
+            break;
+        case 2:
+            viewTransaction();
+            break;
+        case 3:
+            viewLoan();
+            break;
+        default:
+            printf("Invalid Operation");
+    }
+    return 0;
+}
+
+// FILE INSERTION OPERATIONS 
+// Inserting data into Accounts file
+int createAccount(){
+
+    FILE *fAcc = fopen("accounts.txt", "a+");
+    printf("Enter the data \n");
+    printf("Account Number: \n");
+    scanf("%d", &a1.a_id);
+    printf("Account Name: \n");
+    scanf(" %s", a1.a_name);
+    printf("Address: \n");
+    scanf(" %s", a1.a_addr);
+    printf("Account Balance: \n");
+    scanf("%d", &a1.a_bal);
+    
+    fprintf( fAcc, "%d \t %s \t %s \t %d \n", a1.a_id, a1.a_name, a1.a_addr, a1.a_bal);
+    fclose(fAcc);
+    return 0;
+}
+
+// Inserting data into Transactions file
+int createTransaction(){
+
+    FILE *fTran = fopen("transaction.txt", "a+");
+    printf("Enter the data \n");
+    printf("Transaction ID: \n");
+    scanf("%d", &t1.t_id);
+    printf("Account Number: \n");
+    scanf(" %s", t1.a_no);
+    printf("Transaction Date:\n");
+    scanf(" %s",t1.t_date);
+    printf("Transaction Type: \n");
+    scanf("%d", &t1.t_type);
+    printf("Transaction Amount: \n");
+    scanf("%d", &t1.t_amt);
+
+    fprintf( fTran, "%d \t %s \t %s \t %d \t %d \n", t1.t_id, t1.a_no, t1.t_date, t1.t_type, t1.t_amt);
+    fclose(fTran);
+    return 0;
+}
+
+// Inserting data into Loan file
+int createLoan(){
+
+    FILE *fLoan = fopen("loan.txt", "a+");
+    printf("Enter the data \n");
+    printf("Loan ID: \n");
+    scanf("%d", &l1.l_id);
+    printf("Account Number:\n");
+    scanf("%d", &l1.a_no);
+    printf("Loan Date:\n");
+    scanf(" %s", l1.l_date);
+    printf("Loan Type:\n");
+    scanf(" %s", l1.l_type);
+    printf("Loan Amount: \n");
+    scanf("%d", &l1.l_amt);
+    printf("Loan Duration: \n");
+    scanf("%d", &l1.l_dur);
+
+    fprintf( fLoan, "%d \t %d \t %s \t %s \t %d \t %d \n", l1.l_id, l1.a_no, l1.l_date, l1.l_type, l1.l_amt, l1.l_dur);
+    fclose(fLoan);
+    return 0;
+}
+
+// FILE EDIT OPERATIONS
+// Edit data in Account file
+int editAccount(){
+
+    FILE *fAcc = fopen("accounts.txt", "r+");
+    fclose(fAcc);
+    return 0;
+}
+
+// Edit data in Transaction file
+int editTransaction(){
+
+    FILE *fTran = fopen("transaction.txt", "r+");
+    fclose(fTran);
+    return 0;
+}
+
+// Edit data in Loan file
+int editLoan(){
+
+    FILE *fLoan = fopen("loan.txt", "r+");
+    fclose(fLoan);
+    return 0;
+}
+
+// FILE DELETE OPERATIONS
+// Delete data in Account file
+int deleteAccount(){
+    FILE *fAcc = fopen("accounts.txt", "r+");
+    fclose(fAcc);
+    return 0;
+}
+
+// Delete data in Transaction file
+int deleteTransaction(){
+
+    FILE *fTran = fopen("transaction.txt", "r+");
+    fclose(fTran);
+    return 0;
+}
+
+// Delete data in Loan file
+int deleteLoan(){
+
+    FILE *fLoan = fopen("loan.txt", "r+");
+    fclose(fLoan);
+    return 0;
+}
+
+// FILE VIEW OPERATIONS
+// View data in Account file
+int viewAccount(){
+    FILE *fAcc = fopen("accounts.txt", "r");
+
+    while( fscanf(fAcc, "%d \t %s \t %s \t %d",
+         &a1.a_id, a1.a_name, a1.a_addr, &a1.a_bal) != EOF ){
+
+        printf("\nID : %d \nName : %s \nAddress : %s\nBalance :%d \n",
+             a1.a_id, a1.a_name, a1.a_addr, a1.a_bal);
+    }
+    fclose(fAcc);
+    return 0;
+}
+
+// View data in Transaction file
+int viewTransaction(){
+
+    FILE *fTran = fopen("transaction.txt", "r");
+    fclose(fTran);
+    return 0;
+}
+
+// View data in Loan file
+int viewLoan(){
+
+    FILE *fLoan = fopen("loan.txt", "r");
+    fclose(fLoan);
+    return 0;
+}
