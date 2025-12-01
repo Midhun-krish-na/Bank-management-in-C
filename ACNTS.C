@@ -10,10 +10,10 @@
 #include<string.h>
 #include<conio.h>
 
-int op;
+int op, choice;
 
 // Declaring struct
-// Account Structure
+// Account Structure 
 struct account{
     int a_id;
     char a_name[20];
@@ -74,7 +74,7 @@ void clearSpace(){
 }
 
 void loadScreen(){
-    printf("\n\nEnter any key to load...\n\n");
+    printf("\nEnter any key to load...\n\n");
     clearSpace();
     getch();
 }
@@ -85,6 +85,7 @@ int main(){
     // Declaring Menu Option
     // This Will be the one function triggered
     // All the actions are followed
+    printf("Bank Management...");
     operationMenu();
     return 0;
 }
@@ -92,14 +93,13 @@ int main(){
 
 // All Banking Operations
 int operationMenu(){
-    int choice;
     while(1){
     // A pause which hlp with a gap
     loadScreen();
 
-	printf(" __Enter The Action To Perform... \n");
-	printf("1. Create: \n");
-	printf("2. Edit: \n");
+	printf(" ...Enter The Action To Perform... \n");
+	printf("1. Create \n");
+	printf("2. Edit \n");
 	printf("3. Delete \n");
 	printf("4. View \n");
 	printf("5. Exit \n");
@@ -128,7 +128,7 @@ int operationMenu(){
             break;
 
 	    default:
-		    printf("Invalid Choice\n");
+		    printf("Invalid Choice.\n");
 	}
     }
 }
@@ -158,7 +158,7 @@ int insertOp(){
             exit(0);
             break;
         default:
-            printf("Invalid Operation");
+            printf("Invalid Operation.");
     }
     return 0;
 }
@@ -187,7 +187,7 @@ int editOp(){
             exit(0);
             break;
         default:
-            printf("Invalid Operation");
+            printf("Invalid Operation.");
     }
     return 0;
 }
@@ -268,7 +268,7 @@ int createAccount() {
     printf("Enter Balance: ");
     scanf("%d", &a1.a_bal);
     printf("Enetred Data Successfully");
-    // Writing in pipe-separated format
+
     fprintf(fAcc, "%d|%s|%s|%d\n", a1.a_id, a1.a_name, a1.a_addr, a1.a_bal);
 
     fclose(fAcc);
@@ -291,12 +291,11 @@ int createTransaction() {
     scanf(" %[^\n]s", t1.a_no);
     printf("Enter Transaction Date: ");
     scanf(" %[^\n]s", t1.t_date);
-    printf("Enter Transaction Type (1=Debit, 2=Credit): ");
+    printf("Enter Transaction Type (enter no. 1=Debit, 2=Credit): ");
     scanf("%d", &t1.t_type);
     printf("Enter Transaction Amount: ");
     scanf("%d", &t1.t_amt);
 
-    // simple pipe-separated format
     fprintf(fTran, "%d|%s|%s|%d|%d\n",
             t1.t_id, t1.a_no, t1.t_date, t1.t_type, t1.t_amt);
 
@@ -327,7 +326,6 @@ int createLoan() {
     printf("Enter Loan Duration: ");
     scanf("%d", &l1.l_dur);
 
-    // simple pipe-separated format
     fprintf(fLoan, "%d|%d|%s|%s|%d|%d\n",
             l1.l_id, l1.a_no, l1.l_date, l1.l_type, l1.l_amt, l1.l_dur);
 
@@ -574,6 +572,7 @@ int viewAccount() {
         printf("No accounts found.\n");
         return 1;
     }
+    printf("Accounts List...\n");
 
     while (fscanf(fAcc, "%d|%[^|]|%[^|]|%d",
          &a1.a_id, a1.a_name, a1.a_addr, &a1.a_bal ) != EOF) {
@@ -592,9 +591,10 @@ int viewTransaction(){
 
     FILE *fTran = fopen("transaction.txt", "r");
     if (fTran == NULL) {
-        printf("No accounts found.\n");
+        printf("No transcations found.\n");
         return 1;
     }
+    printf("Transactions List...\n");
 
     while(fscanf(fTran, "%d|%[^|]|%[^|]|%d|%d",
         &t1.t_id, t1.a_no, t1.t_date, &t1.t_type, &t1.t_amt) != EOF){
@@ -613,9 +613,10 @@ int viewLoan() {
 
     FILE *fLoan = fopen("loan.txt", "r");
     if (fLoan == NULL) {
-        printf("No accounts found.\n");
+        printf("No loan found.\n");
         return 1;
     }
+    printf("Loan List...\n");
 
     while (fscanf(fLoan, "%d|%d|%[^|]|%[^|]|%d|%d",
                   &l1.l_id, &l1.a_no, l1.l_date, l1.l_type, &l1.l_amt, &l1.l_dur) != EOF) {
