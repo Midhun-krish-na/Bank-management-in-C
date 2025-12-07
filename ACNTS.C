@@ -10,9 +10,10 @@
 #include<string.h>
 #include<conio.h>
 
+#define yellow "\033[33m"
 #define cyan "\033[36m"
-#define red "\033[33m"
-#define white "\033[0m"
+#define red "\033[31m"
+#define white "\033[37m"
 
 int op, choice;
 
@@ -71,11 +72,34 @@ int viewAccount();
 int viewTransaction();
 int viewLoan();
 
+//utlitize
+void gotoxy( int, int);
+void clearBufferSpace();
+void tuiFrame();
+void drawLine(char);
+void clearInside();
+void clearScreen();
+void renderScreen(const char *title);
+void screenMainMenu();
+int nextButton();
+int exiting();
+int bottomBar();
+void screenAccounts();
+void screenTransaction();
+void screenLoan();
+
+
+//move cursor
+void gotoXY(int x, int y) {
+    printf("\033[%d;%dH", y, x);  // \033 ansi value of escape, H move cursor.
+}
+
 // Buffer space emptying
 void clearBufferSpace(){
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
+
 
 // Styling
 void tuiFrame() {
@@ -102,12 +126,6 @@ void tuiFrame() {
     printf("\n");
 }
 
-//move cursor
-void gotoXY(int x, int y) {
-    printf("\033[%d;%dH", y, x);  // \033 ansi value of escape, H move cursor.
-}
-
-
 void drawLine(char ch){
     int i;
     for(i = 0; i < 80; i++){
@@ -125,72 +143,102 @@ void clearInside() {
     }
 }
 
-
-void drawTitle(const char *title ){
-
-    int width = 80;
-    int len = strlen(title);
-
-    printf("%s\n",title);
-}
-
 void clearScreen() {
     printf("\033[2J\033[1;1H");
 }
 
 void renderScreen(const char *title){
+    int len = strlen(title);
+    int y = 0;
+    y = (80 - len)/2;
     clearScreen();
     tuiFrame();
     gotoXY(1,0);
     drawLine('-');       // Draw the fixed 80x22 frame
-    gotoXY(30,1);        // Put title inside the box
-    printf(white"%s", title );
     gotoXY(1,2);
     drawLine('-');
+    gotoXY(y,2);        // Put title inside the box
+    printf("%s", title );
+    printf(cyan);
     clearInside();      // Clear the content area for next screen
 }
 
 
 void screenMainMenu() {
-    renderScreen("Main Menu");   // clears + draws frame
-    gotoXY(10, 4);  printf("1. Manage Accounts");
+    renderScreen(yellow"Main Menu");   // clears and draws frame
+    gotoXY(10, 4);  printf(white"1. Manage Accounts");
     gotoXY(10, 5);  printf("2. Manage Transactions");
     gotoXY(10, 6);  printf("3. Manage Loans");
 
     gotoXY(10, 8);  printf("0. Exit");
 }
 
+int nextButton(){
+    return 0;
+}
+
+int exiting(){
+    gotoXY(39,20);
+    printf(red"Exiting....");
+    exit(0);
+}
+
+int bottomBar(){
+    int op;
+            
+    gotoXY(71,20);
+    printf(yellow" 0 . next");
+    gotoXY(10,20);
+    printf(" 9 . Exit");
+    printf(white);
+    gotoXY(39,20);
+    scanf("%d", &op);
+
+    switch(op){
+        case 0:
+            nextButton();
+            break;
+        case 9: 
+            exiting();
+            break;
+        default: 
+            gotoXY(29,20);
+            printf(red"Enter valid Number...");
+        }
+    getch();
+    return 0;
+}
 
 void screenAccounts() {
     clearInside();
-    gotoXY(30, 4);  printf("ACCOUNT MENU");
-    gotoXY(10, 6);  printf("1. Add Account");
+    gotoXY(30, 4);  renderScreen(yellow"ACCOUNT MENU");
+    gotoXY(10, 6);  printf(white"1. Add Account");
     gotoXY(10, 7);  printf("2. Edit Account");
     gotoXY(10, 8);  printf("3. Delete Account");
     gotoXY(10, 9);  printf("4. View Account");
-    gotoXY(10,11);  printf("9. Back");
+    gotoXY(10, 11);  printf("9. Back");
     gotoXY(10, 12); printf("0. Exit");
 }
 
 void screenTransaction() {
     clearInside();
-    gotoXY(30, 4);  printf("TRANSACTION MENU");
-    gotoXY(10, 6);  printf("1. Add Transaction");
+    gotoXY(30, 4);  renderScreen(yellow"TRANSACTION MENU");
+    gotoXY(10, 6);  printf(white"1. Add Transaction");
     gotoXY(10, 7);  printf("2. Edit Transaction");
     gotoXY(10, 8);  printf("3. Delete Transaction");
     gotoXY(10, 9);  printf("4. View Transaction");
-    gotoXY(10,11);  printf("9. Back");
+    gotoXY(10, 11);  printf("9. Back");
     gotoXY(10, 12); printf("0. Exit");
 }
 
 void screenLoan() {
     clearInside();
-    gotoXY(30, 4);  printf("LOAN MENU");
-    gotoXY(10, 6);  printf("1. Add Loan");
+    gotoXY(30, 4);  renderScreen(yellow"LOAN MENU");
+    gotoXY(10, 6);  printf(white"1. Add Loan");
     gotoXY(10, 7);  printf("2. Edit Loan");
     gotoXY(10, 8);  printf("3. Delete Loan");
     gotoXY(10, 9);  printf("4. View Loan");
-    gotoXY(10,11);  printf("9. Back");
+    gotoXY(10, 11);  printf("9. Back");
     gotoXY(10, 12); printf("0. Exit");
 }
 
@@ -201,7 +249,14 @@ int main(){
     // Declaring Menu Option
     // This Will be the one function triggered
     // All the actions are followed
-    renderScreen("Bank Management System");
+    renderScreen(yellow"Bank Management System");
+    gotoXY(32, 11);
+    printf("Welcome to Bank MIS");
+    gotoXY(32, 12);
+    printf("-------------------");
+    gotoXY(59, 22);
+    printf("Enter to continue...");
+    getch();
     operationMenu();
     return 0;
 }
@@ -231,8 +286,7 @@ int operationMenu(){
                 break;
 
             case 0:
-                printf("Exiting....");
-                exit(0);
+                exiting();
                 break;
 
             default:
@@ -263,13 +317,12 @@ int manageAccount(){
         case 4:
             viewAccount();
             break;
-	case 9:
-	    operationMenu();
-	    break;
-        case 0:
-            printf("Exiting....");
-            exit(0);
+        case 9:
+            operationMenu();
             break;
+        case 0:
+            exiting();
+        break;
         default:
             printf("Invalid Operation.");
     }
@@ -302,8 +355,7 @@ int manageTransaction(){
 	        operationMenu();
 	        break;
         case 0:
-            printf("Exiting....");
-            exit(0);
+            exiting();
             break;
         default:
             printf("Invalid Operation.");
@@ -337,8 +389,7 @@ int manageLoan(){
 	        operationMenu();
 	        break;
         case 0:
-            printf("Exiting....");
-            exit(0);
+            exiting();
             break;
         default:
             printf("Invalid Operation.");
@@ -346,21 +397,44 @@ int manageLoan(){
     return 0;
 }
 
+int validAcc(int id){
+    FILE *fAcc = fopen("accounts.txt", "r");
+    while (fscanf(fAcc, "%d|%[^|]|%[^|]|%d\n",
+		  &a1.a_id, a1.a_name, a1.a_addr, &a1.a_bal) != EOF) {
+        if(a1.a_id == id){
+            fclose(fAcc);
+            return 0;
+        }
+    }
+    fclose(fAcc);
+}
 
 // FILE INSERTION OPERATIONS
 // Inserting data into Accounts file
 int createAccount() {
+    int id;
     FILE *fAcc = fopen("accounts.txt", "a");
     if (fAcc == NULL) {
 	gotoXY(10,4);
-	printf("Error opening Accounts file.\n");
+	printf(red"Error opening Accounts file.\n");
 	return 1;
     }
 
     renderScreen("Create Account");
     gotoXY(10,4);
-    printf("Enter Account Number: ");
-    scanf("%d", &a1.a_id);
+    do{
+        printf(white"Enter Account Number: ");
+        scanf("%d", &id);
+
+        if(!validLoan(id)){
+            gotoXY(10,6);
+            printf(yellow"Account No. already exists! Enter another.");
+            printf(white);
+        }
+    }while (!validLoan(id));
+    
+    a1.a_id = id;
+
     gotoXY(10,6);
     printf("Enter Account Holder Name: ");
     scanf(" %[^\n]", a1.a_name);
@@ -370,31 +444,55 @@ int createAccount() {
     gotoXY(10,10);
     printf("Enter Balance: ");
     scanf("%d", &a1.a_bal);
-    gotoXY(10,12);
-    printf("Enetred Data Successfully");
+    
 
-    gotoXY(10,14);
-    printf("Account Created Successfully.\n\n");
     fprintf(fAcc, "%d|%s|%s|%d\n", a1.a_id, a1.a_name, a1.a_addr, a1.a_bal);
     fclose(fAcc);
+    gotoXY(10,16);
+    printf(yellow"Account Created Successfully.\n\n");
     getch();
     return 0;
 }
 
+int validTran(int id){
+    FILE *fTran = fopen("transaction.txt", "r");
+    while (fscanf(fTran, "%d|%[^|]|%[^|]|%d|%d\n",
+		  &t1.t_id, t1.a_no, t1.t_date,&t1.t_type, &t1.t_amt) != EOF) {
+
+        if(t1.t_id == id){
+            fclose(fTran);
+            return 0;
+        }
+    }
+    fclose(fTran);
+}
 
 // Inserting data into Transactions file
 int createTransaction() {
+
+    int id;
     FILE *fTran = fopen("transaction.txt", "a");
     if (fTran == NULL) {
 	gotoXY(10,4);
-	printf("Error opening Transactions file.\n");
+	printf(red"Error opening Transactions file.\n");
 	return 1;
     }
 
     renderScreen("Create Transaction");
     gotoXY(10,4);
-    printf("Enter Transaction ID: ");
-    scanf("%d", &t1.t_id);
+
+    do{
+        printf(white"Enter Transaction ID: ");
+        scanf("%d", &id);
+
+        if(!validLoan(id)){
+            gotoXY(10,6);
+            printf(yellow"Transaction ID already exists! Enter another.");
+            printf(white);
+        }
+    }while (!validLoan(id));
+    
+    t1.t_id = id;
     gotoXY(10,6);
     printf("Enter Account Number: ");
     scanf(" %[^\n]", t1.a_no);
@@ -407,32 +505,59 @@ int createTransaction() {
     gotoXY(10,12);
     printf("Enter Transaction Amount: ");
     scanf("%d", &t1.t_amt);
-    gotoXY(10,16);
-    printf("Transaction Data Added Successfully.\n\n");
 
     fprintf(fTran, "%d|%s|%s|%d|%d\n",
 	    t1.t_id, t1.a_no, t1.t_date, t1.t_type, t1.t_amt);
-
     fclose(fTran);
 
+    gotoXY(10,16);
+    printf(yellow"Transaction Data Added Successfully.\n\n");
     getch();
     return 0;
 }
 
+int validLoan(int id){
+
+    FILE *fLoan = fopen("loan.txt", "r");
+
+    while (fscanf(fLoan, "%d|%d|%[^|]|%[^|]|%d|%d\n",
+		  &l1.l_id, &l1.a_no, l1.l_date,l1.l_type, &l1.l_amt, &l1.l_dur) != EOF) {
+
+        if (l1.l_id == id){
+            fclose(fLoan);
+            return 0;
+        }
+    }
+
+    fclose(fLoan);
+}
 
 // Inserting data into Loan file
 int createLoan() {
+    int id;
     FILE *fLoan = fopen("loan.txt", "a");
     if (fLoan == NULL) {
         gotoXY(10,4);
-	printf("Error opening Loans file.\n");
+	printf(red"Error opening Loans file.\n");
 	return 1;
     }
 
     renderScreen("Create Loan");
     gotoXY(10,4);
-    printf("Enter Loan ID: ");
-    scanf("%d", &l1.l_id);
+
+    do{
+        printf(white"Enter Loan ID: ");
+        scanf("%d", &id);
+
+        if(!validLoan(id)){
+            gotoXY(10,6);
+            printf(yellow"ID already exists! Enter another.");
+            printf(white);
+        }
+    }while (!validLoan(id));
+    
+    t1.t_id = id;
+ 
     gotoXY(10,6);
     printf("Enter Account Number: ");
     scanf("%d", &l1.a_no);
@@ -448,13 +573,14 @@ int createLoan() {
     gotoXY(10,14);
     printf("Enter Loan Duration: ");
     scanf("%d", &l1.l_dur);
-    gotoXY(10,16);
-    printf("Loan Data Added Successfully.\n\n");
-
+    
     fprintf(fLoan, "%d|%d|%s|%s|%d|%d\n",
 	    l1.l_id, l1.a_no, l1.l_date, l1.l_type, l1.l_amt, l1.l_dur);
-
     fclose(fLoan);
+
+    gotoXY(10,16);
+    printf(yellow"Loan Data Added Successfully.\n\n");
+    getch();
     return 0;
 }
 
@@ -468,28 +594,27 @@ int editAccount() {
 
     renderScreen("Edit Account");
     gotoXY(10,4);
-    printf("Enter Account ID: ");
+    printf(white"Enter Account ID: ");
     scanf("%d", &id);
-    clearBufferSpace();
 
     while (fscanf(fAcc, "%d|%[^|]|%[^|]|%d\n",
 		  &a1.a_id, a1.a_name, a1.a_addr, &a1.a_bal) != EOF) {
 
-	if (a1.a_id == id) {
-	    found = 1;
-        gotoXY(10,6);
-	    printf("New Account Name: ");
-	    scanf(" %[^\n]",a1.a_name);
-        gotoXY(10,8);
-	    printf("New Address: ");
-	    scanf(" %[^\n]",a1.a_addr);
-        gotoXY(10,10);
-	    printf("New Balance: ");
-	    scanf("%d", &a1.a_bal);
-	}
+        if (a1.a_id == id) {
+            found = 1;
+            gotoXY(10,6);
+            printf("New Account Name: ");
+            scanf(" %[^\n]",a1.a_name);
+            gotoXY(10,8);
+            printf("New Address: ");
+            scanf(" %[^\n]",a1.a_addr);
+            gotoXY(10,10);
+            printf("New Balance: ");
+            scanf("%d", &a1.a_bal);
+        }
 
-	fprintf(temp, "%d|%s|%s|%d\n",
-		a1.a_id, a1.a_name, a1.a_addr, a1.a_bal);
+        fprintf(temp, "%d|%s|%s|%d\n",
+            a1.a_id, a1.a_name, a1.a_addr, a1.a_bal);
     }
 
     fclose(fAcc);
@@ -500,12 +625,13 @@ int editAccount() {
 
     if (found){
         gotoXY(10,12);
-	    printf("\nAccounts Updated!\n");
+	    printf(yellow"Accounts Updated!\n");
     }
     else{
         gotoXY(10,12);
-	    printf("\nId Not Found!\n");
+	    printf(red"Id Not Found!\n");
     }
+    getch();
     return 0;
 }
 
@@ -518,9 +644,8 @@ int editTransaction() {
 
     renderScreen("Edit Transaction");
     gotoXY(10,4);
-    printf("Enter Transaction ID: ");
+    printf(white"Enter Transaction ID: ");
     scanf("%d", &id);
-    clearBufferSpace();
 
     while (fscanf(fTran, "%d|%[^|]|%[^|]|%d|%d\n",
 		  &t1.t_id, t1.a_no, t1.t_date,&t1.t_type, &t1.t_amt) != EOF) {
@@ -552,12 +677,13 @@ int editTransaction() {
 
     if (found){
     gotoXY(10,14);
-	printf("TransactionUpdated!");
+	printf(yellow"Transaction Updated!");
     }
     else{
     gotoXY(10,14);
-	printf("Not Found!");
+	printf(red"Not Found!");
     }
+    getch();
     return 0;
 }
 
@@ -568,9 +694,8 @@ int editLoan() {
 
     renderScreen("Edit Loan");
     gotoXY(10,4);
-    printf("Enter Loan ID: ");
+    printf(white"Enter Loan ID: ");
     scanf("%d", &id);
-    clearBufferSpace();
 
     while (fscanf(fLoan, "%d|%d|%[^|]|%[^|]|%d|%d\n",
 		  &l1.l_id, &l1.a_no, l1.l_date,l1.l_type, &l1.l_amt, &l1.l_dur) != EOF) {
@@ -606,12 +731,13 @@ int editLoan() {
 
     if (found){
         gotoXY(10,16);
-	    printf("Updated!");
+	    printf(yellow"Updated!");
     }
     else{
         gotoXY(10,16);
-	    printf("Not Found!");
+	    printf(red"Not Found!");
     }
+    getch();
     return 0;
 }
 
@@ -619,6 +745,7 @@ int editLoan() {
 // FILE DELETE OPERATIONS
 // Delete data in Account file
 int deleteAccount() {
+    int found = 0;
     FILE *fAcc = fopen("accounts.txt", "r");
     FILE *temp = fopen("temp_acc.txt", "w");
 
@@ -626,31 +753,41 @@ int deleteAccount() {
 
     renderScreen("Delete Account");
     gotoXY(10,4);
-    printf("Enter Account ID to Delete: ");
+    printf(white"Enter Account ID to Delete: ");
     scanf("%d", &id);
 
     while (fscanf(fAcc, "%d|%[^|]|%[^|]|%d\n",
 		  &a1.a_id, a1.a_name, a1.a_addr, &a1.a_bal) != EOF) {
+        if (a1.a_id == id){
+            found = 1;
+        }
 
-	if (a1.a_id != id) {
-	    fprintf(temp, "%d|%s|%s|%d\n",
-		    a1.a_id, a1.a_name, a1.a_addr, a1.a_bal);
-	}
+        if (a1.a_id != id) {
+            fprintf(temp, "%d|%s|%s|%d\n",
+                a1.a_id, a1.a_name, a1.a_addr, a1.a_bal);
+        }
     }
 
+    if (found == 0){
+        printf(red"Cann't find ID...");
+        printf(white);
+    }
     fclose(fAcc);
     fclose(temp);
 
     remove("accounts.txt");
     rename("temp_acc.txt", "accounts.txt");
     gotoXY(10,10);
-    printf("\nDeleted!\n");
+    printf(yellow"Deleted!\n");
+    printf(white);
+    getch();
     return 0;
 }
 
 
 // Delete data in Transaction file
 int deleteTransaction() {
+    int found = 0;
     FILE *fTran = fopen("transaction.txt", "r");
     FILE *temp = fopen("temp_tran.txt", "w");
 
@@ -658,16 +795,24 @@ int deleteTransaction() {
 
     renderScreen("Delete Transaction");
     gotoXY(10,4);
-    printf("Enter Transaction ID to Delete: ");
+    printf(white"Enter Transaction ID to Delete: ");
     scanf("%d", &id);
 
     while (fscanf(fTran, "%d|%[^|]|%[^|]|%d|%d\n",
 		  &t1.t_id, t1.a_no, t1.t_date, &t1.t_type, &t1.t_amt) != EOF) {
 
-	if (t1.t_id != id) {
-	    fprintf(temp, "%d|%s|%s|%d|%d\n",
-		    t1.t_id, t1.a_no, t1.t_date, t1.t_type, t1.t_amt);
-	}
+        if (t1.t_id == id){
+            found = 1;
+        }
+        if (t1.t_id != id) {
+            fprintf(temp, "%d|%s|%s|%d|%d\n",
+                t1.t_id, t1.a_no, t1.t_date, t1.t_type, t1.t_amt);
+        }
+    }
+
+    if (found == 0){
+        printf(red"Cann't find ID...");
+        printf(white);
     }
 
     fclose(fTran);
@@ -676,13 +821,16 @@ int deleteTransaction() {
     remove("transaction.txt");
     rename("temp_tran.txt", "transaction.txt");
     gotoXY(10,10);
-    printf("\nDeleted!\n");
+    printf(yellow"Deleted!\n");
+    printf(white);
+    getch();
     return 0;
 }
 
 
 // Delete data in Loan file
 int deleteLoan() {
+    int found = 0;
     FILE *fLoan = fopen("loan.txt", "r");
     FILE *temp = fopen("temp_loan.txt", "w");
 
@@ -691,16 +839,26 @@ int deleteLoan() {
 
     renderScreen("Delete Loan");
     gotoXY(10,4);
-    printf("Enter Loan ID to Delete: ");
+    printf(white"Enter Loan ID to Delete: ");
     scanf("%d", &id);
 
     while (fscanf(fLoan, "%d|%d|%[^|]|%[^|]|%d|%d\n",
 		  &l1.l_id, &l1.a_no, l1.l_date, l1.l_type, &l1.l_amt, &l1.l_dur) != EOF) {
+        if (l1.l_id == id){
+            found = 1;
+        }
 
-	if (l1.l_id != id) {
-	    fprintf(temp, "%d|%d|%s|%s|%d|%d\n",
-		    l1.l_id, l1.a_no, l1.l_date, l1.l_type, l1.l_amt, l1.l_dur);
-	}
+    
+        if (l1.l_id != id) {
+            fprintf(temp, "%d|%d|%s|%s|%d|%d\n",
+                l1.l_id, l1.a_no, l1.l_date, l1.l_type, l1.l_amt, l1.l_dur);
+        }
+
+    }
+
+    if (found == 0){
+        printf(red"Cann't find ID...");
+        printf(white);
     }
 
     fclose(fLoan);
@@ -709,7 +867,9 @@ int deleteLoan() {
     remove("loan.txt");
     rename("temp_loan.txt", "loan.txt");
     gotoXY(10,10);
-    printf("\nDeleted!\n");
+    printf(yellow"Deleted!\n");
+    printf(white);
+    getch();
     return 0;
 }
 
@@ -717,98 +877,103 @@ int deleteLoan() {
 // FILE VIEW OPERATIONS
 // View data in Account file
 int viewAccount() {
+    int y= 6;
     FILE *fAcc = fopen("accounts.txt", "r");
     if (fAcc == NULL) {
         gotoXY(10,4);
-	printf("No accounts found.\n");
-	return 1;
+        printf(red"No accounts found.\n");
+        return 1;
     }
 
-    int y =6;
 
     renderScreen("View Account");
     gotoXY(10,4);
-    printf("Accounts List...\n");
+    printf(yellow"Accounts List...\n");
 
     while (fscanf(fAcc, "%d|%[^|]|%[^|]|%d\n",
 	 &a1.a_id, a1.a_name, a1.a_addr, &a1.a_bal ) != EOF) {
         gotoXY(10,y);
-        printf("Acc: %d  ", a1.a_id);
+        printf(white"Acc: %d  ", a1.a_id);
         printf("Name: %s  ", a1.a_name);
         printf("Add: %s  ", a1.a_addr);
         printf("Bal: %d  ", a1.a_bal);
         y++;
 
-        if (y >= 20){
+        if (y >= 18){
             break;
-        }
+            bottomBar();
+        } 
     }
     fclose(fAcc);
+    getch();
     return 0;
 }
 
 
 // View data in Transaction file
 int viewTransaction(){
-
+    int y= 6;
     FILE *fTran = fopen("transaction.txt", "r");
     if (fTran == NULL) {
         gotoXY(10,4);
-	printf("No transcations found.\n");
-	return 1;
+        printf(red"No transcations found.\n");
+        return 1;
     }
-    int y =6;
     renderScreen("View Transaction");
     gotoXY(10,4);
-    printf("Transactions List...\n");
+    printf(yellow"Transactions List...\n");
 
     while(fscanf(fTran, "%d|%[^|]|%[^|]|%d|%d\n",
 	&t1.t_id, t1.a_no, t1.t_date, &t1.t_type, &t1.t_amt) != EOF){
-        gotoXY(10,y);
-        printf("Tran ID: %d ", t1.t_id);
+        gotoXY(10, y);
+        printf(white"Tran ID: %d ", t1.t_id);
         printf("Acc No:  %s ", t1.a_no);
         printf("Tran Date:  %s ", t1.t_date);
         printf("Tran Type: %d  ", t1.t_type);
         printf("Tran Amt: %d ",  t1.t_amt);
         y++;
-        if (y >= 20){
+
+        if (y >= 18){
             break;
-        }        
+            bottomBar();
+        }   
     }
     fclose(fTran);
+    getch();
     return 0;
 }
 
 // View data in Loan file
 int viewLoan() {
-
+    int y= 6;
     FILE *fLoan = fopen("loan.txt", "r");
     if (fLoan == NULL) {
         gotoXY(10,4);
-	printf("No loan found.\n");
+	printf(red"No loan found.\n");
 	return 1;
     }
-    int y= 6;
 
     renderScreen("View Loan");
     gotoXY(10,4);
-    printf("Loan List...\n");
+    printf(yellow"Loan List...\n");
 
     while (fscanf(fLoan, "%d|%d|%[^|]|%[^|]|%d|%d\n",
 		  &l1.l_id, &l1.a_no, l1.l_date, l1.l_type, &l1.l_amt, &l1.l_dur) != EOF) {
         gotoXY(10,y);
-        printf("Loan ID: %d", l1.l_id);
+        printf(white"Loan ID: %d", l1.l_id);
         printf("Acc No: %d", l1.a_no);
         printf("L Date:  %s", l1.l_date);
         printf("L Type:  %s", l1.l_type);
         printf("L Amt: %d", l1.l_amt);
         printf("Dur: %d", l1.l_dur);
         y++;
-        if (y >= 20){
+        if (y >= 18){
             break;
-        }
+            bottomBar();
+        } 
     }
     fclose(fLoan);
+    getch();
     return 0;
 }
 
